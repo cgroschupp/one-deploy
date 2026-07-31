@@ -59,7 +59,9 @@
         - name: Get Nodes
           ansible.builtin.command:
             cmd: onehost list --json
+          check_mode: false
           changed_when: false
+          failed_when: command_onehost_list.rc != 0 and not ansible_check_mode
           register: command_onehost_list
           when: inventory_hostname == _kvm_nodes.0 # `run_once: true` cannot be used here
 
@@ -69,13 +71,21 @@
             stdin: "{{ _actions[_action].stdin }}"
             executable: /bin/bash
           changed_when: true
-          when: _actions[_action].when | d(true)
+          when:
+            - _onehost_list.rc | d(1) == 0
+            - _actions[_action].when | d(true)
           vars:
             _hv: >-
               {{ node_hv | lower }}
 
+            _onehost_list: >-
+              {{ hostvars[_kvm_nodes.0].command_onehost_list }}
+
+            _document: >-
+              {{ ((_onehost_list.rc | d(1) == 0) | ternary(_onehost_list.stdout | d('{}', true), '{}')) | from_json }}
+
             _host_pool: >-
-              {{ (hostvars[_kvm_nodes.0].command_onehost_list.stdout | from_json).HOST_POOL }}
+              {{ _document.HOST_POOL | d({}) }}
 
             _this: >-
               {{ ansible_host | d(inventory_hostname) }}
