@@ -81,6 +81,7 @@
       when:
         - item.when
         - item.name != 'opennebula-prometheus.service'
+        - not (ansible_check_mode and package is defined and package is changed)
       loop: "{{ _loop }}"
       vars:
         _changed: >-
@@ -114,6 +115,7 @@
       {{ 'restarted' if _changed else 'started' }}
     daemon_reload: >-
       {{ _changed }}
+  when: not (ansible_check_mode and package is defined and package is changed)
   vars:
     _changed: >-
       {{ shell_patch_datasources is changed or template_override_units is changed }}
