@@ -31,9 +31,10 @@
             ansible_host: >-
               {{ one_leader_ansible_host
                  | d(hostvars[item].one_leader_ansible_host)
-                 | d(hostvars[_leader].ansible_host
+                 | d(hostvars[_leader].ansible_host | d(_leader)
                      if _leader in hostvars
-                     else hostvars[_federation.groups.frontend[0]].ansible_host) }}
+                     else hostvars[_federation.groups.frontend[0]].ansible_host
+                          | d(_federation.groups.frontend[0])) }}
             ansible_user: >-
               {{ hostvars[_federation.groups.frontend[0]].ansible_user }}
             ansible_python_interpreter: >-
