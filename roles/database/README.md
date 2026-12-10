@@ -30,10 +30,12 @@ daemon and the role's database maintenance commands connect as the Linux user
 `oneadmin`. Use the same database authentication settings for frontends and
 federation peers participating in database synchronization.
 
-The role grants `oneadmin@localhost` privileges on `db_name` only, without
-grant option. Schema-wide privileges cover database initialization, restore
-and upgrades. When migrating the account created by earlier versions, the role
-revokes its legacy global grants before granting schema access.
+The role grants `oneadmin@localhost` explicit privileges on `db_name` without
+grant option: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`,
+`INDEX`, and `LOCK TABLES`. These cover data access,
+schema changes, and backup operations. If the account has legacy global grants
+or excessive schema grants, the role revokes the existing grants and applies
+this list.
 
 For an existing deployment, schedule the change during a maintenance window
 and run the full frontend playbook so it also updates `oned.conf` and restarts
